@@ -5,29 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Book Appointment — Dr Anupama's Dental & Facial Aesthetics, Jaipur</title>
 <meta name="description" content="Book a consultation with Dr. Anupama Soni at Vaishali Nagar, Jaipur — pick treatment, date and time online. Clinic confirms your slot on call or WhatsApp.">
+<meta property="og:title" content="Book Appointment — Dr Anupama's Dental & Facial Aesthetics, Jaipur">
+<meta property="og:description" content="Book a consultation with Dr. Anupama Soni at Vaishali Nagar, Jaipur.">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23fdeee9'/%3E%3Cpath d='M32 10c-6-3.4-13.6-2.6-17 2.6-3.4 5.1-1.7 11.9 0 18.7 1.4 5.4 2 11.9 3.4 17 1 3.9 4.3 4.6 5.6 1 1.5-3.9 2.6-8.5 8-8.5s6.5 4.6 8 8.5c1.3 3.6 4.6 2.9 5.6-1 1.4-5.1 2-11.6 3.4-17 1.7-6.8 3.4-13.6 0-18.7C45.6 7.4 38 6.6 32 10z' fill='none' stroke='%23c62f3b' stroke-width='3.4'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://deekshantsharma2004-wq.github.io/anupama-dental-site/book.html">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 
 <header class="topbar">
   <a class="brand" href="index.html">
     <svg class="logo-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c-7-4-16-3-20 3-4 6-2 14 0 22 1.6 6.4 2.4 14 4 20 1.2 4.6 5 5.4 6.6 1.2 1.8-4.6 3-10 9.4-10s7.6 5.4 9.4 10c1.6 4.2 5.4 3.4 6.6-1.2 1.6-6 2.4-13.6 4-20 2-8 4-16 0-22C48 3 39 2 32 6z" fill="none" stroke="#c62f3b" stroke-width="3.4"/><path d="M26 20c4-3 9-3 12 1M25 29c3 2 6 2 9 0M38 14c3 5 3 11 0 16" stroke="#c62f3b" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
     <span class="brand-text"><strong>Dr. Anupama's</strong><small>Dental &amp; Facial Aesthetics</small></span>
   </a>
-  <nav class="nav">
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">☰</button>
+  <nav class="nav" id="mainNav" aria-label="Main">
     <a href="index.html">Home</a><a href="services.html">Services</a><a href="doctor.html">Doctor</a><a href="blog.html">Blog</a><a href="contact.html">Contact</a>
   </nav>
   <a class="btn btn-coral nav-book" href="book.html">Book Appointment</a>
 </header>
 
-<main>
+<main id="main">
 <section class="page-hero">
   <p class="eyebrow">/ Book your visit</p>
   <h1>Book an appointment</h1>
   <p>Treatment → date &amp; time → your details. The clinic confirms your slot on call or WhatsApp.</p>
-  <div class="step-dots">
+  <div class="step-dots" role="img" aria-label="Booking progress, 4 steps">
     <span class="step-dot" data-dot="1">1</span><span class="step-dot" data-dot="2">2</span><span class="step-dot" data-dot="3">3</span><span class="step-dot" data-dot="4">4</span>
   </div>
 </section>
@@ -44,9 +51,9 @@
     <div class="book-fields2">
       <label>Date<input type="date" id="bookDate"></label>
     </div>
-    <p id="slotMsg" style="color:var(--muted);margin-top:12px">Pick a date to see available times.</p>
+    <p id="slotMsg" style="color:var(--muted);margin-top:12px" aria-live="polite">Pick a date to see available times.</p>
     <div class="slot-grid" id="slotList"></div>
-    <p class="form-note">Clinic hours: Mon–Sat 10:00 AM–1:30 PM &amp; 5:00–7:00 PM. Sunday closed.</p>
+    <p class="form-note">Clinic hours: <span class="clinic-hours">Mon–Sat: 10:00 AM–1:30 PM &amp; 5:00–7:00 PM · Sunday closed</span></p>
     <div class="step-nav"><button class="btn btn-ghost btn-lg" id="back1">← Back</button><button class="btn btn-coral btn-lg" id="toStep3" disabled>Next: your details →</button></div>
   </div>
 
@@ -54,7 +61,7 @@
     <h2>3 · Your details</h2>
     <div class="book-fields2">
       <label>Your name<input id="bookName" autocomplete="name" placeholder="Full name"></label>
-      <label>Mobile number<input id="bookMobile" inputmode="numeric" maxlength="10" placeholder="10-digit mobile"></label>
+      <label>Mobile number<input id="bookMobile" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10-digit mobile"></label>
     </div>
     <p class="form-note">The clinic will call or WhatsApp this number to confirm your slot.</p>
     <div class="step-nav"><button class="btn btn-ghost btn-lg" id="back2">← Back</button><button class="btn btn-coral btn-lg" id="toStep4" disabled>Review booking →</button></div>
@@ -74,7 +81,7 @@
 </main>
 
 <footer>
-  <p><strong>Dr. Anupama's Dental &amp; Facial Aesthetics</strong> · Medispa, Vaishali Nagar, Jaipur · <a href="tel:+917976346051">+91 79763 46051</a></p>
+  <p><strong>Dr. Anupama's Dental &amp; Facial Aesthetics</strong> · Medispa, Vaishali Nagar, Jaipur · <a class="clinic-phone" href="tel:+917976346051">+91 79763 46051</a></p>
   <p class="foot-note">Prices are shared at consultation after examination. Treatment decisions are made by the doctor after examination. · <a href="portal.html">Patient Portal</a> · <a href="admin.html">Clinic Login</a></p>
 </footer>
 

@@ -68,8 +68,39 @@
   function write(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
   function uid(prefix) { return (prefix || 'id') + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function todayStr(offsetDays) {
+    // Local (IST) calendar date — toISOString() is UTC and gives the wrong
+    // day in India between midnight and 5:30 AM.
     const d = new Date(); d.setDate(d.getDate() + (offsetDays || 0));
-    return d.toISOString().split('T')[0];
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  // Banned public claims (NDC-safe wording). Admin saves are checked against this.
+  const BANNED = ['best', 'painless', '100%', 'guaranteed', 'perfect', 'permanent', 'offer', 'offers', 'discount'];
+  function findBanned(text) {
+    const t = String(text || '').toLowerCase();
+    for (const w of BANNED) {
+      if (w === '100%') { if (t.indexOf('100%') !== -1) return w; }
+      else if (new RegExp('\\b' + w + '\\b').test(t)) return w;
+    }
+    return null;
+  }
+
+  function fmtDate(dateStr) {
+    const d = new Date(dateStr + 'T00:00:00');
+    if (isNaN(d)) return dateStr;
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function hoursText(s) {
+    return 'Mon–Sat: ' + fmtTime(s.morningStart) + '–' + fmtTime(s.morningEnd) +
+      ' & ' + fmtTime(s.eveningStart) + '–' + fmtTime(s.eveningEnd) +
+      (s.closedSunday ? ' · Sunday closed' : ' · Sunday open');
   }
 
   function seed() {
@@ -104,6 +135,9 @@
     return h + ':' + mm + ' ' + ap;
   }
   function generateSlots(dateStr, settings, bookings) {
+    // Guard: a corrupted slotMins (0/negative) would loop forever.
+    const slotMins = Math.min(120, Math.max(10, +settings.slotMins || 30));
+    settings = Object.assign({}, settings, { slotMins: slotMins });
     const d = new Date(dateStr + 'T00:00:00');
     if (settings.closedSunday && d.getDay() === 0) return { closed: true, slots: [] };
     const slots = [];
@@ -125,7 +159,8 @@
   }
 
   window.AStore = {
-    KEYS: KEYS, uid: uid, todayStr: todayStr, fmtTime: fmtTime,
+    KEYS: KEYS, uid: uid, todayStr: todayStr, fmtTime: fmtTime, fmtDate: fmtDate,
+    esc: esc, findBanned: findBanned, hoursText: hoursText,
     seed: seed,
     getSettings: function () { return Object.assign({}, DEFAULT_SETTINGS, read(KEYS.settings, {})); },
     saveSettings: function (s) { write(KEYS.settings, s); },
@@ -140,6 +175,9 @@
     getPatients: function () { return read(KEYS.patients, []); },
     savePatients: function (p) { write(KEYS.patients, p); },
     generateSlots: generateSlots,
+    isSlotFree: function (date, time) {
+      return !this.getBookings().some(b => b.date === date && b.time === time && b.status !== 'Cancelled');
+    },
     addBooking: function (bk) {
       const all = this.getBookings(); all.push(bk); this.saveBookings(all);
       const pats = this.getPatients();

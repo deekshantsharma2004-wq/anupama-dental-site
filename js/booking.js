@@ -1,7 +1,7 @@
 // Full booking flow: treatment → date/time slots → details → save + WhatsApp
 (function () {
   const S = window.AStore;
-  const settings = S.getSettings();
+  const esc = S.esc;
   const services = S.getServices();
 
   const state = { treatment: '', date: '', time: '', name: '', mobile: '' };
@@ -17,7 +17,7 @@
   // Step 1: treatments
   const tWrap = document.getElementById('treatmentList');
   tWrap.innerHTML = services.map(s =>
-    '<button type="button" class="pick" data-name="' + s.name + '"><strong>' + s.name + '</strong><span>' + s.priceText + '</span></button>'
+    '<button type="button" class="pick" data-name="' + esc(s.name) + '"><strong>' + esc(s.name) + '</strong><span>' + esc(s.priceText) + '</span></button>'
   ).join('');
   const pre = new URLSearchParams(location.search).get('treatment');
   function pickTreatment(name) {
@@ -41,10 +41,11 @@
     document.getElementById('toStep3').disabled = true;
     if (!dateInput.value) { slotWrap.innerHTML = ''; slotMsg.textContent = 'Pick a date to see available times.'; return; }
     state.date = dateInput.value;
-    const res = S.generateSlots(state.date, settings, S.getBookings());
+    // Re-read settings every time so admin timing changes apply immediately.
+    const res = S.generateSlots(state.date, S.getSettings(), S.getBookings());
     if (res.closed) { slotWrap.innerHTML = ''; slotMsg.textContent = 'The clinic is closed on Sundays. Please pick another day.'; return; }
     const open = res.slots.filter(s => !s.disabled);
-    slotMsg.textContent = open.length ? 'Available times for ' + state.date + ':' : 'No times left on this date — please pick another day.';
+    slotMsg.textContent = open.length ? 'Available times for ' + S.fmtDate(state.date) + ':' : 'No times left on this date — please pick another day.';
     slotWrap.innerHTML = res.slots.map(s =>
       '<button type="button" class="slot' + (s.disabled ? ' off' : '') + '" data-time="' + s.time + '"' + (s.disabled ? ' disabled' : '') + '>' + s.label + (s.reason ? '<small>' + s.reason + '</small>' : '') + '</button>'
     ).join('');
@@ -70,11 +71,20 @@
   // Step 4: review + confirm
   function renderReview() {
     document.getElementById('reviewBox').innerHTML =
-      '<p><strong>Treatment:</strong> ' + state.treatment + '</p>' +
-      '<p><strong>Date:</strong> ' + state.date + ' · <strong>Time:</strong> ' + S.fmtTime(state.time) + '</p>' +
-      '<p><strong>Name:</strong> ' + nameInput.value.trim() + ' · <strong>Mobile:</strong> ' + mobInput.value.trim() + '</p>';
+      '<p><strong>Treatment:</strong> ' + esc(state.treatment) + '</p>' +
+      '<p><strong>Date:</strong> ' + esc(S.fmtDate(state.date)) + ' · <strong>Time:</strong> ' + S.fmtTime(state.time) + '</p>' +
+      '<p><strong>Name:</strong> ' + esc(nameInput.value.trim()) + ' · <strong>Mobile:</strong> ' + esc(mobInput.value.trim()) + '</p>';
   }
+  let confirming = false;
   document.getElementById('confirmBtn').addEventListener('click', () => {
+    if (confirming) return; // double-click guard
+    if (!state.treatment || !state.date || !state.time || !validDetails()) { showStep(1); return; }
+    // Re-check the slot at confirm time — it may have been booked meanwhile.
+    if (!S.isSlotFree(state.date, state.time)) {
+      alert('Sorry, that time was just booked. Please pick another time.');
+      renderSlots(); showStep(2); return;
+    }
+    confirming = true;
     const bk = {
       id: S.uid('bk'), name: nameInput.value.trim(), mobile: mobInput.value.trim(),
       treatment: state.treatment, date: state.date, time: state.time,
@@ -83,8 +93,8 @@
     S.addBooking(bk);
     document.getElementById('doneBox').innerHTML =
       '<h3>✅ Booking request saved</h3>' +
-      '<p>Booking ID: <strong>' + bk.id + '</strong></p>' +
-      '<p>' + bk.treatment + ' · ' + bk.date + ' · ' + S.fmtTime(bk.time) + '</p>' +
+      '<p>Booking ID: <strong>' + esc(bk.id) + '</strong></p>' +
+      '<p>' + esc(bk.treatment) + ' · ' + esc(S.fmtDate(bk.date)) + ' · ' + S.fmtTime(bk.time) + '</p>' +
       '<p>Your slot is <strong>requested, not yet confirmed</strong> — the clinic confirms on call or WhatsApp. You can see this booking anytime in the <a href="portal.html">Patient Portal</a> with your mobile number.</p>' +
       '<a class="btn btn-wa btn-lg" target="_blank" rel="noopener" href="' + S.waLink('Hi, I\'d like to book an appointment.\nName: ' + bk.name + '\nMobile: ' + bk.mobile + '\nTreatment: ' + bk.treatment + '\nDate: ' + bk.date + '\nTime: ' + S.fmtTime(bk.time) + '\nBooking ID: ' + bk.id) + '">Send request on WhatsApp</a>';
     showStep(5);

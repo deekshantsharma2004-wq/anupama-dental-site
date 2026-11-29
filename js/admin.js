@@ -23,7 +23,7 @@
     document.querySelectorAll('.tab-pane').forEach(p => { p.hidden = p.dataset.pane !== b.dataset.tab; });
   }));
 
-  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  const esc = S.esc; // full escape incl. quotes (attribute-safe)
 
   function renderAll() { renderDash(); renderAppts(); renderPatients(); renderLeads(); renderServices(); renderBlog(); renderSettings(); }
 
@@ -43,7 +43,7 @@
     const upcoming = bk.filter(b => b.date >= today && b.status !== 'Cancelled')
       .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).slice(0, 5);
     document.getElementById('dashUpcoming').innerHTML = upcoming.length ? upcoming.map(b =>
-      '<tr><td>' + b.date + ' ' + S.fmtTime(b.time) + '</td><td>' + esc(b.name) + (b.sample ? ' <span class="badge sample">Sample</span>' : '') + '</td><td>' + esc(b.treatment) + '</td><td>' + b.status + '</td></tr>'
+      '<tr><td>' + esc(S.fmtDate(b.date)) + ' ' + S.fmtTime(b.time) + '</td><td>' + esc(b.name) + (b.sample ? ' <span class="badge sample">Sample</span>' : '') + '</td><td>' + esc(b.treatment) + '</td><td>' + esc(b.status) + '</td></tr>'
     ).join('') : '<tr><td colspan="4">No upcoming appointments.</td></tr>';
   }
 
@@ -51,9 +51,9 @@
   function renderAppts() {
     const bk = S.getBookings().sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
     document.getElementById('apptRows').innerHTML = bk.length ? bk.map(b =>
-      '<tr><td>' + b.date + '<br>' + S.fmtTime(b.time) + '</td><td>' + esc(b.name) + (b.sample ? ' <span class="badge sample">Sample</span>' : '') + '<br><small>' + esc(b.mobile) + '</small></td><td>' + esc(b.treatment) + '</td>' +
-      '<td><select data-appt-status="' + b.id + '">' + STATUSES.map(s => '<option' + (s === b.status ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></td>' +
-      '<td><button class="btn btn-ghost btn-sm" data-appt-del="' + b.id + '">Delete</button></td></tr>'
+      '<tr><td>' + esc(S.fmtDate(b.date)) + '<br>' + S.fmtTime(b.time) + '</td><td>' + esc(b.name) + (b.sample ? ' <span class="badge sample">Sample</span>' : '') + '<br><small>' + esc(b.mobile) + '</small></td><td>' + esc(b.treatment) + '</td>' +
+      '<td><select data-appt-status="' + esc(b.id) + '" aria-label="Appointment status">' + STATUSES.map(s => '<option' + (s === b.status ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></td>' +
+      '<td><button class="btn btn-ghost btn-sm" data-appt-del="' + esc(b.id) + '">Delete</button></td></tr>'
     ).join('') : '<tr><td colspan="5">No appointments yet.</td></tr>';
   }
   document.getElementById('apptRows').addEventListener('change', (e) => {
@@ -63,6 +63,7 @@
   });
   document.getElementById('apptRows').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-appt-del]'); if (!btn) return;
+    if (!confirm('Delete this appointment?')) return;
     S.saveBookings(S.getBookings().filter(b => b.id !== btn.dataset.apptDel)); renderAll();
   });
 
@@ -70,7 +71,7 @@
     const pt = S.getPatients();
     document.getElementById('patRows').innerHTML = pt.length ? pt.map(p =>
       '<tr><td>' + esc(p.name) + (p.sample ? ' <span class="badge sample">Sample</span>' : '') + '</td><td>' + esc(p.mobile) + '</td><td>' + esc(p.note || '') + '</td>' +
-      '<td><button class="btn btn-ghost btn-sm" data-pat-del="' + p.id + '">Delete</button></td></tr>'
+      '<td><button class="btn btn-ghost btn-sm" data-pat-del="' + esc(p.id) + '">Delete</button></td></tr>'
     ).join('') : '<tr><td colspan="4">No patients yet.</td></tr>';
   }
   document.getElementById('patForm').addEventListener('submit', (e) => {
@@ -82,6 +83,7 @@
   });
   document.getElementById('patRows').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-pat-del]'); if (!btn) return;
+    if (!confirm('Delete this patient?')) return;
     S.savePatients(S.getPatients().filter(p => p.id !== btn.dataset.patDel)); renderAll();
   });
 
@@ -89,8 +91,8 @@
     const ld = S.getLeads().sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
     document.getElementById('leadRows').innerHTML = ld.length ? ld.map(l =>
       '<tr><td>' + esc(l.name) + (l.sample ? ' <span class="badge sample">Sample</span>' : '') + '<br><small>' + esc(l.mobile) + '</small></td><td>' + esc(l.message) + '</td>' +
-      '<td><select data-lead-status="' + l.id + '">' + ['New', 'Contacted', 'Closed'].map(s => '<option' + (s === l.status ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></td>' +
-      '<td><button class="btn btn-ghost btn-sm" data-lead-del="' + l.id + '">Delete</button></td></tr>'
+      '<td><select data-lead-status="' + esc(l.id) + '" aria-label="Lead status">' + ['New', 'Contacted', 'Closed'].map(s => '<option' + (s === l.status ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></td>' +
+      '<td><button class="btn btn-ghost btn-sm" data-lead-del="' + esc(l.id) + '">Delete</button></td></tr>'
     ).join('') : '<tr><td colspan="4">No leads yet. Contact form entries appear here.</td></tr>';
   }
   document.getElementById('leadRows').addEventListener('change', (e) => {
@@ -100,6 +102,7 @@
   });
   document.getElementById('leadRows').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-lead-del]'); if (!btn) return;
+    if (!confirm('Delete this lead?')) return;
     S.saveLeads(S.getLeads().filter(l => l.id !== btn.dataset.leadDel)); renderAll();
   });
 
@@ -107,15 +110,20 @@
     const sv = S.getServices();
     document.getElementById('svcRows').innerHTML = sv.map(s =>
       '<tr><td>' + esc(s.name) + '<br><small>' + esc(s.cat) + '</small></td>' +
-      '<td><input data-svc-price="' + s.id + '" value="' + esc(s.priceText) + '"></td></tr>'
+      '<td><input data-svc-price="' + esc(s.id) + '" value="' + esc(s.priceText) + '" aria-label="Price text for ' + esc(s.name) + '"></td></tr>'
     ).join('');
   }
   document.getElementById('svcSave').addEventListener('click', () => {
     const sv = S.getServices();
+    let bad = null;
     document.querySelectorAll('[data-svc-price]').forEach(inp => {
+      const val = inp.value.trim() || 'Price on consultation';
+      const hit = S.findBanned(val);
+      if (hit) bad = hit;
       const s = sv.find(x => x.id === inp.dataset.svcPrice);
-      if (s) s.priceText = inp.value.trim() || 'Price on consultation';
+      if (s) s.priceText = val;
     });
+    if (bad) { alert('Price text contains a banned claim word: "' + bad + '". Please remove it — such claims are not allowed in dental advertising.'); return; }
     S.saveServices(sv);
     document.getElementById('svcSaved').hidden = false;
   });
@@ -124,8 +132,8 @@
   function renderBlog() {
     const ar = S.getArticles();
     document.getElementById('blogRows').innerHTML = ar.length ? ar.map(a =>
-      '<tr><td>' + esc(a.title) + '<br><small>' + a.date + ' · ' + (a.published === false ? 'Draft' : 'Published') + '</small></td>' +
-      '<td><button class="btn btn-ghost btn-sm" data-blog-edit="' + a.id + '">Edit</button> <button class="btn btn-ghost btn-sm" data-blog-del="' + a.id + '">Delete</button></td></tr>'
+      '<tr><td>' + esc(a.title) + '<br><small>' + esc(S.fmtDate(a.date)) + ' · ' + (a.published === false ? 'Draft' : 'Published') + '</small></td>' +
+      '<td><button class="btn btn-ghost btn-sm" data-blog-edit="' + esc(a.id) + '">Edit</button> <button class="btn btn-ghost btn-sm" data-blog-del="' + esc(a.id) + '">Delete</button></td></tr>'
     ).join('') : '<tr><td colspan="2">No articles yet.</td></tr>';
   }
   document.getElementById('blogRows').addEventListener('click', (e) => {
@@ -138,13 +146,15 @@
       f.published.checked = a.published !== false;
       document.getElementById('blogFormTitle').textContent = 'Edit article';
     }
-    if (del) { S.saveArticles(S.getArticles().filter(x => x.id !== del.dataset.blogDel)); renderAll(); }
+    if (del) { if (!confirm('Delete this article?')) return; S.saveArticles(S.getArticles().filter(x => x.id !== del.dataset.blogDel)); renderAll(); }
   });
   document.getElementById('blogForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const f = e.target;
     const ar = S.getArticles();
     const data = { title: f.title.value.trim(), excerpt: f.excerpt.value.trim(), body: f.body.value.trim(), date: f.date.value || S.todayStr(0), published: f.published.checked };
+    const hit = S.findBanned(data.title + ' ' + data.excerpt + ' ' + data.body);
+    if (hit) { alert('Article contains a banned claim word: "' + hit + '". Please remove it — such claims are not allowed in dental advertising.'); return; }
     if (editingId) {
       const a = ar.find(x => x.id === editingId); if (a) Object.assign(a, data);
     } else {
@@ -170,11 +180,15 @@
   document.getElementById('settingsForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const f = e.target;
+    const digits = f.phoneDigits.value.replace(/\D/g, '');
+    if (digits.length < 10 || digits.length > 15) { alert('WhatsApp number must be 10–15 digits (with country code, e.g. 917976346051).'); return; }
+    if (f.morningStart.value >= f.morningEnd.value) { alert('Morning closing time must be after opening time.'); return; }
+    if (f.eveningStart.value >= f.eveningEnd.value) { alert('Evening closing time must be after opening time.'); return; }
     S.saveSettings({
-      phoneDisplay: f.phoneDisplay.value.trim(), phoneDigits: f.phoneDigits.value.replace(/\D/g, ''),
+      phoneDisplay: f.phoneDisplay.value.trim(), phoneDigits: digits,
       email: f.email.value.trim(), morningStart: f.morningStart.value, morningEnd: f.morningEnd.value,
       eveningStart: f.eveningStart.value, eveningEnd: f.eveningEnd.value,
-      closedSunday: f.closedSunday.checked, slotMins: +f.slotMins.value || 30
+      closedSunday: f.closedSunday.checked, slotMins: Math.min(120, Math.max(10, +f.slotMins.value || 30))
     });
     document.getElementById('settingsSaved').hidden = false;
   });

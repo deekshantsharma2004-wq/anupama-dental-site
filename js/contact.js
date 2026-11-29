@@ -7,9 +7,10 @@
     ev.preventDefault();
     const f = new FormData(form);
     const lead = {
-      id: S.uid('lead'), name: f.get('name'), mobile: f.get('mobile'),
-      message: f.get('message'), status: 'New', sample: false, createdAt: new Date().toISOString()
+      id: S.uid('lead'), name: String(f.get('name') || '').trim(), mobile: String(f.get('mobile') || '').trim(),
+      message: String(f.get('message') || '').trim(), status: 'New', sample: false, createdAt: new Date().toISOString()
     };
+    if (lead.name.length < 2 || !/^[0-9]{10}$/.test(lead.mobile) || !lead.message) return;
     const leads = S.getLeads(); leads.push(lead); S.saveLeads(leads);
     const ok = document.getElementById('contactSuccess');
     if (ok) ok.hidden = false;
