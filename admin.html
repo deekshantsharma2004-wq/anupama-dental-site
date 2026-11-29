@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clinic Admin — Dr Anupama's Dental & Facial Aesthetics</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <svg class="logo-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c-7-4-16-3-20 3-4 6-2 14 0 22 1.6 6.4 2.4 14 4 20 1.2 4.6 5 5.4 6.6 1.2 1.8-4.6 3-10 9.4-10s7.6 5.4 9.4 10c1.6 4.2 5.4 3.4 6.6-1.2 1.6-6 2.4-13.6 4-20 2-8 4-16 0-22C48 3 39 2 32 6z" fill="none" stroke="#c62f3b" stroke-width="3.4"/><path d="M26 20c4-3 9-3 12 1M25 29c3 2 6 2 9 0M38 14c3 5 3 11 0 16" stroke="#c62f3b" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
+    <span class="brand-text"><strong>Dr. Anupama's</strong><small>Clinic Admin</small></span>
+  </a>
+  <a class="btn btn-ghost nav-book" href="index.html">← Back to website</a>
+</header>
+
+<main class="admin-wrap">
+
+<div class="login-card" id="loginBox">
+  <h1>Clinic login</h1>
+  <p>Manage appointments, patients, leads, services, blog and settings.</p>
+  <div class="demo-login-note">Demo login — password: <strong>admin123</strong></div>
+  <form id="loginForm">
+    <label>Password<input type="password" id="loginPw" placeholder="Enter password" autocomplete="current-password"></label>
+    <button class="btn btn-coral btn-lg btn-wide" type="submit">Login</button>
+    <p class="form-note" id="loginErr" hidden style="color:#991b1b;font-weight:700">Wrong password — try the demo password shown above.</p>
+  </form>
+</div>
+
+<div id="adminApp" hidden>
+  <div class="admin-head">
+    <h1>Clinic dashboard</h1>
+    <button class="btn btn-ghost" id="logoutBtn">Logout</button>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn on" data-tab="dash">Dashboard</button>
+    <button class="tab-btn" data-tab="appts">Appointments</button>
+    <button class="tab-btn" data-tab="patients">Patients</button>
+    <button class="tab-btn" data-tab="leads">Leads</button>
+    <button class="tab-btn" data-tab="services">Services</button>
+    <button class="tab-btn" data-tab="blog">Blog</button>
+    <button class="tab-btn" data-tab="settings">Settings</button>
+  </div>
+
+  <div class="tab-pane" data-pane="dash">
+    <div class="stat-grid" id="dashStats"></div>
+    <h2>Upcoming appointments</h2>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>When</th><th>Patient</th><th>Treatment</th><th>Status</th></tr></thead><tbody id="dashUpcoming"></tbody></table></div>
+  </div>
+
+  <div class="tab-pane" data-pane="appts" hidden>
+    <h2>Appointments</h2>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>When</th><th>Patient</th><th>Treatment</th><th>Status</th><th></th></tr></thead><tbody id="apptRows"></tbody></table></div>
+  </div>
+
+  <div class="tab-pane" data-pane="patients" hidden>
+    <h2>Patients</h2>
+    <form class="admin-form" id="patForm">
+      <h3>Add patient</h3>
+      <div class="row2">
+        <label>Name<input name="name" required placeholder="Patient name"></label>
+        <label>Mobile<input name="mobile" required inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile"></label>
+      </div>
+      <label>Note<input name="note" placeholder="Optional note"></label>
+      <button class="btn btn-coral" type="submit">Add patient</button>
+    </form>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Name</th><th>Mobile</th><th>Note</th><th></th></tr></thead><tbody id="patRows"></tbody></table></div>
+  </div>
+
+  <div class="tab-pane" data-pane="leads" hidden>
+    <h2>Leads (contact form)</h2>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>From</th><th>Message</th><th>Status</th><th></th></tr></thead><tbody id="leadRows"></tbody></table></div>
+  </div>
+
+  <div class="tab-pane" data-pane="services" hidden>
+    <h2>Services — price text</h2>
+    <p style="color:var(--muted);margin-bottom:14px">Edit the price text shown on the website for each treatment, then save.</p>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Treatment</th><th>Price text</th></tr></thead><tbody id="svcRows"></tbody></table></div>
+    <p style="margin-top:16px"><button class="btn btn-coral" id="svcSave">Save price texts</button> <span class="saved-note" id="svcSaved" hidden>Saved ✓</span></p>
+  </div>
+
+  <div class="tab-pane" data-pane="blog" hidden>
+    <h2>Blog</h2>
+    <form class="admin-form" id="blogForm">
+      <h3 id="blogFormTitle">Add article</h3>
+      <label>Title<input name="title" required placeholder="Article title"></label>
+      <label>Short summary<input name="excerpt" required placeholder="One-line summary"></label>
+      <label>Article text (blank line = new paragraph)<textarea name="body" required placeholder="Write the article..."></textarea></label>
+      <div class="row2">
+        <label>Date<input type="date" name="date"></label>
+        <label class="check-line"><input type="checkbox" name="published" checked> Published</label>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-coral" type="submit">Save article</button>
+        <button class="btn btn-ghost" type="button" id="blogCancel">Cancel edit</button>
+      </div>
+    </form>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Article</th><th></th></tr></thead><tbody id="blogRows"></tbody></table></div>
+  </div>
+
+  <div class="tab-pane" data-pane="settings" hidden>
+    <h2>Settings</h2>
+    <form class="admin-form" id="settingsForm">
+      <div class="row2">
+        <label>Phone (display)<input name="phoneDisplay" required></label>
+        <label>WhatsApp number (digits only)<input name="phoneDigits" required inputmode="numeric"></label>
+      </div>
+      <label>Email<input name="email" type="email" required></label>
+      <div class="row2">
+        <label>Morning opens<input type="time" name="morningStart" required></label>
+        <label>Morning closes<input type="time" name="morningEnd" required></label>
+      </div>
+      <div class="row2">
+        <label>Evening opens<input type="time" name="eveningStart" required></label>
+        <label>Evening closes<input type="time" name="eveningEnd" required></label>
+      </div>
+      <div class="row2">
+        <label>Slot length (minutes)<input type="number" name="slotMins" min="10" max="120" step="5" required></label>
+        <label class="check-line"><input type="checkbox" name="closedSunday"> Closed on Sunday</label>
+      </div>
+      <button class="btn btn-coral" type="submit">Save settings</button>
+      <span class="saved-note" id="settingsSaved" hidden>Saved ✓</span>
+    </form>
+  </div>
+</div>
+
+</main>
+
+<script src="js/store.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
